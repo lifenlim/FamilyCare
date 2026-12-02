@@ -134,6 +134,11 @@ export function MedicationsSection({
                   </span>
                 )}
               </p>
+              {days !== null && (
+                <p className="text-base text-muted">
+                  {dictionary.medications.reminderNote(med.refill_reminder_weeks)}
+                </p>
+              )}
 
               {canEdit && (
                 <div className="flex flex-wrap gap-3">

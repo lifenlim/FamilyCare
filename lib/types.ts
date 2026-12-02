@@ -68,6 +68,7 @@ export interface Medication {
   last_refill_balance: number;
   last_refill_at: string;
   current_balance: number;
+  refill_reminder_weeks: number;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -213,9 +214,16 @@ export function daysOfSupply(med: Medication): number | null {
   return med.current_balance / (med.dose_amount * perDay);
 }
 
+// How many weeks of supply a caretaker can ask to be reminded at, so there is
+// time to book a doctor's visit and collect more.
+export const REFILL_REMINDER_WEEKS = [1, 2, 3, 4] as const;
+export const DEFAULT_REFILL_REMINDER_WEEKS = 1;
+
+// "Running low" is relative to the medication's own reminder window, not a
+// fixed number of days.
 export function isRunningLow(med: Medication): boolean {
   const days = daysOfSupply(med);
-  return days !== null && days <= 3;
+  return days !== null && days <= med.refill_reminder_weeks * 7;
 }
 
 export type FeedbackCategory = "bug" | "idea" | "compliment" | "other";

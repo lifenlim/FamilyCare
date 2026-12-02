@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCircleContext } from "@/lib/supabase/queries";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import type { Dictionary } from "@/lib/i18n/dictionary";
-import type { CircleContext } from "@/lib/types";
+import { REFILL_REMINDER_WEEKS, type CircleContext } from "@/lib/types";
 
 async function requireEditor(): Promise<{
   supabase: SupabaseClient;
@@ -64,6 +64,11 @@ export async function saveMedication(formData: FormData): Promise<void> {
   if (!frequency) throw new Error(dictionary.medications.frequencyRequired);
   const notes = ((formData.get("notes") as string) || "").trim() || null;
 
+  const reminderWeeks = Number(formData.get("refill_reminder_weeks"));
+  if (!(REFILL_REMINDER_WEEKS as readonly number[]).includes(reminderWeeks)) {
+    throw new Error(dictionary.medications.reminderInvalid);
+  }
+
   const balanceRaw = (formData.get("balance") as string) ?? "";
   if (balanceRaw.trim() === "") throw new Error(dictionary.medications.balanceRequired);
   const balance = Number(balanceRaw);
@@ -72,11 +77,17 @@ export async function saveMedication(formData: FormData): Promise<void> {
   }
 
   if (id) {
-    // Changing the balance here resets the depletion anchor the same way
-    // Top Up does -- harmless if the field was left untouched (resetting
-    // last_refill_at to now() with the same balance value doesn't change
-    // anything observable), and correctly re-arms the countdown when it
-    // was actually edited.
+    // Re-anchor the balance (like Top Up: restart the depletion countdown from
+    // the entered balance) only when it matters: the caretaker corrected the
+    // balance, or changed dose/frequency -- otherwise the new rate would be
+    // applied retroactively to days already elapsed. Doing it on every edit
+    // would also re-arm the low-stock push, re-notifying after any unrelated
+    // change (a note, the reminder window). A missing original_* field
+    // compares as changed, which falls back to always re-anchoring.
+    const reanchor =
+      Math.round(balance) !== Number(formData.get("original_balance")) ||
+      dose_amount !== Number(formData.get("original_dose_amount")) ||
+      frequency !== formData.get("original_frequency");
     const { error } = await supabase
       .from("medications")
       .update({
@@ -84,8 +95,11 @@ export async function saveMedication(formData: FormData): Promise<void> {
         dose_amount,
         frequency,
         notes,
-        last_refill_balance: Math.round(balance),
-        last_refill_at: new Date().toISOString(),
+        refill_reminder_weeks: reminderWeeks,
+        ...(reanchor && {
+          last_refill_balance: Math.round(balance),
+          last_refill_at: new Date().toISOString(),
+        }),
       })
       .eq("id", id);
     if (error) throw error;
@@ -99,6 +113,7 @@ export async function saveMedication(formData: FormData): Promise<void> {
         dose_amount,
         frequency,
         notes,
+        refill_reminder_weeks: reminderWeeks,
         last_refill_balance: Math.round(balance),
         last_refill_at: new Date().toISOString(),
       })

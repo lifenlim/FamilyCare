@@ -116,6 +116,11 @@ const zh: Dictionary = {
     topUpAmountInvalid: "请输入大于零的补充数量。",
     newBalanceLabel: "现有药物库存",
     updateBalanceInvalid: "请输入 0 或以上的库存数量。",
+    reminderLabel: "库存剩余多少时提醒我补药",
+    reminderOption: (weeks) => `${weeks} 周的用量`,
+    reminderHelp: "让你有足够时间预约医生并取药。",
+    reminderInvalid: "请选择何时提醒你补药。",
+    reminderNote: (weeks) => `库存剩 ${weeks} 周用量时提醒补药`,
   },
   appointments: {
     heading: "预约",

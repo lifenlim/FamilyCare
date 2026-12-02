@@ -123,6 +123,11 @@ const ms: Dictionary = {
     topUpAmountInvalid: "Masukkan amaun tambah stok lebih daripada sifar.",
     newBalanceLabel: "Baki Ubat Sedia Ada",
     updateBalanceInvalid: "Masukkan baki 0 atau lebih.",
+    reminderLabel: "Ingatkan saya untuk mengisi semula apabila tinggal sebanyak ini",
+    reminderOption: (weeks) => `Bekalan ${weeks} minggu`,
+    reminderHelp: "Memberi anda masa untuk menempah temu janji doktor dan mendapatkan stok lagi.",
+    reminderInvalid: "Sila pilih bila anda mahu diingatkan untuk mengisi semula.",
+    reminderNote: (weeks) => `Peringatan isi semula apabila tinggal ${weeks} minggu`,
   },
   appointments: {
     heading: "Temujanji",

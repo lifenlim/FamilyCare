@@ -6,7 +6,11 @@ import { saveMedication } from "@/lib/actions/care-list";
 import { Button } from "@/components/ui/Button";
 import { Field, Select, TextArea, TextInput } from "@/components/ui/Field";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import type { Medication } from "@/lib/types";
+import {
+  DEFAULT_REFILL_REMINDER_WEEKS,
+  REFILL_REMINDER_WEEKS,
+  type Medication,
+} from "@/lib/types";
 
 export function MedicationForm({
   medication,
@@ -36,7 +40,24 @@ export function MedicationForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {medication && <input type="hidden" name="id" value={medication.id} />}
+      {medication && (
+        <>
+          <input type="hidden" name="id" value={medication.id} />
+          {/* What the form opened with, so the server can tell which fields
+              the caretaker actually changed. */}
+          <input
+            type="hidden"
+            name="original_balance"
+            value={Math.round(medication.current_balance)}
+          />
+          <input
+            type="hidden"
+            name="original_dose_amount"
+            value={medication.dose_amount ?? ""}
+          />
+          <input type="hidden" name="original_frequency" value={medication.frequency ?? ""} />
+        </>
+      )}
       <Field label={dictionary.medications.nameLabel} htmlFor="med-name">
         <TextInput
           id="med-name"
@@ -91,6 +112,21 @@ export function MedicationForm({
           required
           defaultValue={medication ? Math.round(medication.current_balance) : 0}
         />
+      </Field>
+      <Field label={dictionary.medications.reminderLabel} htmlFor="med-reminder">
+        <Select
+          id="med-reminder"
+          name="refill_reminder_weeks"
+          required
+          defaultValue={medication?.refill_reminder_weeks ?? DEFAULT_REFILL_REMINDER_WEEKS}
+        >
+          {REFILL_REMINDER_WEEKS.map((weeks) => (
+            <option key={weeks} value={weeks}>
+              {dictionary.medications.reminderOption(weeks)}
+            </option>
+          ))}
+        </Select>
+        <p className="text-base text-muted">{dictionary.medications.reminderHelp}</p>
       </Field>
       <Field label={dictionary.common.notesLabel} htmlFor="med-notes">
         <TextArea

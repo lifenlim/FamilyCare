@@ -119,6 +119,12 @@ const en: Dictionary = {
     topUpAmountInvalid: "Enter a top-up amount greater than zero.",
     newBalanceLabel: "Existing Medicine Balance",
     updateBalanceInvalid: "Enter a balance of 0 or more.",
+    reminderLabel: "Remind me to refill when there is this much left",
+    reminderOption: (weeks) => `${weeks} week${weeks === 1 ? "" : "s"} of supply`,
+    reminderHelp: "Gives you time to book a doctor's visit and collect more.",
+    reminderInvalid: "Please choose when to be reminded to refill.",
+    reminderNote: (weeks) =>
+      `Refill reminder at ${weeks} week${weeks === 1 ? "" : "s"} left`,
   },
   appointments: {
     heading: "Appointments",

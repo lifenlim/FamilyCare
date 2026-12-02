@@ -113,6 +113,11 @@ export interface Dictionary {
     topUpAmountInvalid: string;
     newBalanceLabel: string;
     updateBalanceInvalid: string;
+    reminderLabel: string;
+    reminderOption: (weeks: number) => string;
+    reminderHelp: string;
+    reminderInvalid: string;
+    reminderNote: (weeks: number) => string;
   };
   appointments: {
     heading: string;
