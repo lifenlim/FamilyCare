@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { todayString } from "@/lib/visits";
 import type {
   ActivityLogEntry,
   Allergy,
@@ -134,10 +135,15 @@ export async function getAppointments(
   supabase: SupabaseClient,
   circleId: string,
 ): Promise<Appointment[]> {
+  // Appointments whose date has passed are dropped from the list and the
+  // Today summary (they stay in the database). Today's appointments stay all
+  // day. Singapore has no DST, so midnight there is always +08:00.
+  const startOfToday = `${todayString()}T00:00:00+08:00`;
   const { data, error } = await supabase
     .from("appointments")
     .select("*")
     .eq("circle_id", circleId)
+    .gte("appointment_at", startOfToday)
     .order("appointment_at");
   if (error) throw error;
   return (data ?? []) as Appointment[];
