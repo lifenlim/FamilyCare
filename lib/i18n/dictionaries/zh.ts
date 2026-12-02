@@ -121,6 +121,12 @@ const zh: Dictionary = {
     reminderHelp: "让你有足够时间预约医生并取药。",
     reminderInvalid: "请选择何时提醒你补药。",
     reminderNote: (weeks) => `库存剩 ${weeks} 周用量时提醒补药`,
+    statusLabel: "这种药目前还在服用吗？",
+    statusActive: "服用中 - 追踪库存并提醒我补药",
+    statusInactive: "已停用 - 已停药或已服完",
+    statusHelp: "已停用的药不会追踪库存，不会出现在今日清单中，也不会发送补药提醒。",
+    inactiveBadge: "已停用",
+    noActiveMedications: "没有正在服用的药物。",
   },
   appointments: {
     heading: "预约",

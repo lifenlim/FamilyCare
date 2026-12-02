@@ -125,6 +125,12 @@ const en: Dictionary = {
     reminderInvalid: "Please choose when to be reminded to refill.",
     reminderNote: (weeks) =>
       `Refill reminder at ${weeks} week${weeks === 1 ? "" : "s"} left`,
+    statusLabel: "Is this medication currently being taken?",
+    statusActive: "Active - track balance and remind me to refill",
+    statusInactive: "Not active - stopped or finished",
+    statusHelp: "Not-active medications are not tracked, are left off today's checklist and send no refill reminders.",
+    inactiveBadge: "Not active",
+    noActiveMedications: "No active medications.",
   },
   appointments: {
     heading: "Appointments",

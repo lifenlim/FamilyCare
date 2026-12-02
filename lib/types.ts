@@ -69,6 +69,9 @@ export interface Medication {
   last_refill_at: string;
   current_balance: number;
   refill_reminder_weeks: number;
+  // Inactive = no longer being taken: not tracked, not in the daily
+  // checklist, no refill reminders.
+  is_active: boolean;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -208,6 +211,7 @@ export interface ActivityLogEntry {
  * it's treated the same as dosage/frequency being unset: plain balance only.
  */
 export function daysOfSupply(med: Medication): number | null {
+  if (!med.is_active) return null;
   if (!med.dose_amount || med.dose_amount <= 0 || !med.frequency) return null;
   const perDay = FREQUENCY_PER_DAY[med.frequency];
   if (!perDay) return null;

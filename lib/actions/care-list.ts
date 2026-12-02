@@ -69,6 +69,8 @@ export async function saveMedication(formData: FormData): Promise<void> {
     throw new Error(dictionary.medications.reminderInvalid);
   }
 
+  const isActive = formData.get("is_active") !== "false";
+
   const balanceRaw = (formData.get("balance") as string) ?? "";
   if (balanceRaw.trim() === "") throw new Error(dictionary.medications.balanceRequired);
   const balance = Number(balanceRaw);
@@ -87,7 +89,11 @@ export async function saveMedication(formData: FormData): Promise<void> {
     const reanchor =
       Math.round(balance) !== Number(formData.get("original_balance")) ||
       dose_amount !== Number(formData.get("original_dose_amount")) ||
-      frequency !== formData.get("original_frequency");
+      frequency !== formData.get("original_frequency") ||
+      // Switching active <-> not active also re-anchors: the balance stops
+      // depleting while not active and restarts from the entered figure when
+      // it is made active again.
+      isActive !== (formData.get("original_is_active") !== "false");
     const { error } = await supabase
       .from("medications")
       .update({
@@ -96,6 +102,7 @@ export async function saveMedication(formData: FormData): Promise<void> {
         frequency,
         notes,
         refill_reminder_weeks: reminderWeeks,
+        is_active: isActive,
         ...(reanchor && {
           last_refill_balance: Math.round(balance),
           last_refill_at: new Date().toISOString(),
@@ -114,6 +121,7 @@ export async function saveMedication(formData: FormData): Promise<void> {
         frequency,
         notes,
         refill_reminder_weeks: reminderWeeks,
+        is_active: isActive,
         last_refill_balance: Math.round(balance),
         last_refill_at: new Date().toISOString(),
       })

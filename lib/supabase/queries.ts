@@ -122,7 +122,12 @@ export async function getMedications(
     .eq("circle_id", circleId)
     .order("name");
   if (error) throw error;
-  return (data ?? []) as Medication[];
+  // Rows from before migration 0028 have no is_active; treat them as active so
+  // a deploy that lands ahead of the migration doesn't hide every medication.
+  return (data ?? []).map((row) => ({
+    ...row,
+    is_active: row.is_active ?? true,
+  })) as Medication[];
 }
 
 export async function getAppointments(

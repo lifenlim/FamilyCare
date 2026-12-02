@@ -128,6 +128,12 @@ const ms: Dictionary = {
     reminderHelp: "Memberi anda masa untuk menempah temu janji doktor dan mendapatkan stok lagi.",
     reminderInvalid: "Sila pilih bila anda mahu diingatkan untuk mengisi semula.",
     reminderNote: (weeks) => `Peringatan isi semula apabila tinggal ${weeks} minggu`,
+    statusLabel: "Adakah ubat ini sedang diambil sekarang?",
+    statusActive: "Aktif - jejak baki dan ingatkan saya untuk mengisi semula",
+    statusInactive: "Tidak aktif - dihentikan atau sudah habis",
+    statusHelp: "Ubat tidak aktif tidak dijejak, tidak muncul dalam senarai semak hari ini dan tidak menghantar peringatan isi semula.",
+    inactiveBadge: "Tidak aktif",
+    noActiveMedications: "Tiada ubat aktif.",
   },
   appointments: {
     heading: "Temujanji",

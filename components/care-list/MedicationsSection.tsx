@@ -73,7 +73,10 @@ export function MedicationsSection({
         {medications.length === 0 && (
           <p className="text-lg text-muted">{dictionary.medications.noMedicationsYet}</p>
         )}
-        {medications.map((med) => {
+        {/* Active medications first; the rest keep their order. */}
+        {[...medications]
+          .sort((a, b) => Number(b.is_active) - Number(a.is_active))
+          .map((med) => {
           const low = isRunningLow(med);
           const days = daysOfSupply(med);
           const isEditing = editingId === med.id;
@@ -112,6 +115,9 @@ export function MedicationsSection({
                     <p className="text-lg text-muted">{dictionary.medications.dosageNotSet}</p>
                   )}
                 </div>
+                {!med.is_active && (
+                  <Badge tone="neutral">{dictionary.medications.inactiveBadge}</Badge>
+                )}
                 {low && (
                   <Badge tone="warning">
                     <span className="flex items-center gap-1">
@@ -122,6 +128,7 @@ export function MedicationsSection({
                 )}
               </div>
 
+              {med.is_active && (
               <p className="text-lg">
                 {dictionary.medications.balanceLabel}{" "}
                 <span className="font-semibold">
@@ -134,6 +141,7 @@ export function MedicationsSection({
                   </span>
                 )}
               </p>
+              )}
               {days !== null && (
                 <p className="text-base text-muted">
                   {dictionary.medications.reminderNote(med.refill_reminder_weeks)}
@@ -150,14 +158,16 @@ export function MedicationsSection({
                     <Pencil className="h-5 w-5" aria-hidden="true" />
                     {dictionary.common.edit}
                   </Button>
-                  <Button
-                    variant="secondary"
-                    className="min-h-0 px-4 py-2 text-base"
-                    onClick={() => setToppingUpId(isToppingUp ? null : med.id)}
-                  >
-                    <RefreshCw className="h-5 w-5" aria-hidden="true" />
-                    {dictionary.medications.topUp}
-                  </Button>
+                  {med.is_active && (
+                    <Button
+                      variant="secondary"
+                      className="min-h-0 px-4 py-2 text-base"
+                      onClick={() => setToppingUpId(isToppingUp ? null : med.id)}
+                    >
+                      <RefreshCw className="h-5 w-5" aria-hidden="true" />
+                      {dictionary.medications.topUp}
+                    </Button>
+                  )}
                   <Button
                     variant="danger"
                     className="min-h-0 px-4 py-2 text-base"

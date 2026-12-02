@@ -118,6 +118,12 @@ export interface Dictionary {
     reminderHelp: string;
     reminderInvalid: string;
     reminderNote: (weeks: number) => string;
+    statusLabel: string;
+    statusActive: string;
+    statusInactive: string;
+    statusHelp: string;
+    inactiveBadge: string;
+    noActiveMedications: string;
   };
   appointments: {
     heading: string;

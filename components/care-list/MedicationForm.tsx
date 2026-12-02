@@ -22,6 +22,7 @@ export function MedicationForm({
   const { dictionary } = useLocale();
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [isActive, setIsActive] = useState(medication?.is_active ?? true);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,6 +57,7 @@ export function MedicationForm({
             value={medication.dose_amount ?? ""}
           />
           <input type="hidden" name="original_frequency" value={medication.frequency ?? ""} />
+          <input type="hidden" name="original_is_active" value={String(medication.is_active)} />
         </>
       )}
       <Field label={dictionary.medications.nameLabel} htmlFor="med-name">
@@ -95,6 +97,21 @@ export function MedicationForm({
           ))}
         </Select>
       </Field>
+      <Field label={dictionary.medications.statusLabel} htmlFor="med-status">
+        <Select
+          id="med-status"
+          name="is_active"
+          value={String(isActive)}
+          onChange={(e) => setIsActive(e.target.value === "true")}
+        >
+          <option value="true">{dictionary.medications.statusActive}</option>
+          <option value="false">{dictionary.medications.statusInactive}</option>
+        </Select>
+        <p className="text-base text-muted">{dictionary.medications.statusHelp}</p>
+      </Field>
+      {/* Kept in the form (just hidden) while not active, so the balance still
+          submits and is frozen at what was entered. */}
+      <div className={isActive ? "flex flex-col gap-4" : "hidden"}>
       <Field
         label={
           medication
@@ -128,6 +145,7 @@ export function MedicationForm({
         </Select>
         <p className="text-base text-muted">{dictionary.medications.reminderHelp}</p>
       </Field>
+      </div>
       <Field label={dictionary.common.notesLabel} htmlFor="med-notes">
         <TextArea
           id="med-notes"
